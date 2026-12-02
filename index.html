@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS CV Builder — Single File</title>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg-app: #f1f5f9;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .navbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: #16a34a;
+      margin-right: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* MAIN SPLIT WORKSPACE */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* LEFT PANEL: FORM EDITOR */
+    .editor-panel {
+      width: 45%;
+      min-width: 400px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      background: #ffffff;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .section-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 75px;
+      line-height: 1.45;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .dynamic-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .dynamic-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* RIGHT PANEL: A4 LIVE PREVIEW */
+    .preview-panel {
+      flex: 1;
+      background: #cbd5e1;
+      overflow-y: auto;
+      padding: 32px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .a4-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 16mm 18mm;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      color: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 10.5pt;
+      line-height: 1.38;
+    }
+
+    /* FONT OPTION CLASSES */
+    .a4-paper.font-sans {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+    }
+
+    /* ATS CV DOCUMENT STYLING (KINOBI STYLE) */
+    .cv-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .cv-name {
+      font-size: 18pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .cv-contact {
+      font-size: 9.5pt;
+      color: #111111;
+    }
+
+    .cv-summary {
+      margin-top: 8px;
+      text-align: justify;
+      font-size: 10pt;
+    }
+
+    .cv-section {
+      margin-top: 12px;
+    }
+
+    .cv-section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 1.2px solid #000000;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .cv-entry {
+      margin-bottom: 8px;
+    }
+
+    .cv-entry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .cv-bold {
+      font-weight: 700;
+    }
+
+    .cv-italic {
+      font-style: italic;
+    }
+
+    .cv-bullets {
+      margin-left: 18px;
+      margin-top: 3px;
+    }
+
+    .cv-bullets li {
+      margin-bottom: 2px;
+      text-align: justify;
+    }
+
+    .cv-skills-list p {
+      margin-bottom: 3px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .workspace {
+        flex-direction: column;
+      }
+      .editor-panel {
+        width: 100%;
+        min-width: unset;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .preview-panel {
+        padding: 16px;
+        overflow-x: auto;
+      }
+    }
+
+    /* PRINT / EXPORT PDF RULES (100% ATS TEXT) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 16mm;
+      }
+
+      body {
+        background: #ffffff;
+        height: auto;
+        overflow: visible;
+      }
+
+      .navbar,
+      .editor-panel {
+        display: none !important;
+      }
+
+      .workspace,
+      .preview-panel {
+        display: block;
+        padding: 0;
+        margin: 0;
+        background: #ffffff;
+        overflow: visible;
+      }
+
+      .a4-paper {
+        width: 100%;
+        min-height: auto;
+        padding: 0;
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <span>ATS CV Builder</span>
+      <span class="badge">Kinobi Style</span>
+    </div>
+    <div class="navbar-actions">
+      <span id="saveStatus" class="save-status">Tersimpan otomatis</span>
+      <select id="fontSelector" onchange="changeFont(this.value)" title="Pilih Jenis Font CV">
+        <option value="serif">Font: Times New Roman (Klasik ATS)</option>
+        <option value="sans">Font: Arial (Modern ATS)</option>
+      </select>
+      <button class="btn-secondary" onclick="loadSampleData()">Isi Contoh</button>
+      <button class="btn-danger" onclick="resetData()">Reset</button>
+      <button class="btn-primary" onclick="exportPDF()">Download PDF (ATS)</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: EDITOR -->
+    <section class="editor-panel">
+      
+      <!-- 1. DATA DIRI -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>1. Informasi Pribadi & Ringkasan</h2>
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Nama Lengkap</label>
+            <input type="text" id="fullName" placeholder="Contoh: Budi Santoso" oninput="updateState()" />
+          </div>
+          <div class="form-group">
+            <label>Nomor HP / WhatsApp</label>
+            <input type="text" id="phone" placeholder="+62 812-3456-7890" oninput="updateState()" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="budi.santoso@email.com" oninput="updateState()" />
+          </div>
+          <div class="form-group">
+            <label>LinkedIn / Portofolio (Opsional)</label>
+            <input type="text" id="linkedin" placeholder="linkedin.com/in/budisantoso" oninput="updateState()" />
+          </div>
+          <div class="form-group">
+            <label>Domisili (Kota, Provinsi)</label>
+            <input type="text" id="location" placeholder="Jakarta Selatan, DKI Jakarta" oninput="updateState()" />
+          </div>
+          <div class="form-group full">
+            <label>Ringkasan Profesional (Summary)</label>
+            <textarea id="summary" placeholder="Tuliskan 2-3 kalimat ringkasan latar belakang, keahlian utama, dan pencapaian Anda..." oninput="updateState()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PENGALAMAN KERJA -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>2. Pengalaman Kerja</h2>
+          <button class="btn-secondary btn-sm" onclick="addExperience()">+ Tambah Pengalaman</button>
+        </div>
+        <div id="experienceList"></div>
+      </div>
+
+      <!-- 3. PENDIDIKAN -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>3. Pendidikan</h2>
+          <button class="btn-secondary btn-sm" onclick="addEducation()">+ Tambah Pendidikan</button>
+        </div>
+        <div id="educationList"></div>
+      </div>
+
+      <!-- 4. ORGANISASI / PROYEK -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>4. Organisasi / Proyek (Opsional)</h2>
+          <button class="btn-secondary btn-sm" onclick="addProject()">+ Tambah Item</button>
+        </div>
+        <div id="projectList"></div>
+      </div>
+
+      <!-- 5. KEAHLIAN & SERTIFIKASI -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>5. Keahlian & Informasi Tambahan</h2>
+        </div>
+        <div class="form-group">
+          <label>Hard Skills / Teknis</label>
+          <input type="text" id="hardSkills" placeholder="Contoh: Microsoft Excel (Pivot, VLOOKUP), SQL, Project Administration, KYC" oninput="updateState()" />
+        </div>
+        <div class="form-group">
+          <label>Soft Skills</label>
+          <input type="text" id="softSkills" placeholder="Contoh: Komunikasi, Manajemen Waktu, Analisis Data, Problem Solving" oninput="updateState()" />
+        </div>
+        <div class="form-group">
+          <label>Bahasa</label>
+          <input type="text" id="languages" placeholder="Contoh: Bahasa Indonesia (Aktif), Bahasa Inggris (Menengah)" oninput="updateState()" />
+        </div>
+        <div class="form-group">
+          <label>Sertifikasi / Penghargaan (Opsional)</label>
+          <textarea id="certifications" placeholder="Pisahkan dengan baris baru (Enter) untuk setiap poin sertifikasi..." oninput="updateState()"></textarea>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: LIVE PREVIEW -->
+    <section class="preview-panel">
+      <div id="cvPaper" class="a4-paper">
+        <!-- HEADER -->
+        <div class="cv-header">
+          <div class="cv-name" id="prevName">NAMA LENGKAP ANDA</div>
+          <div class="cv-contact" id="prevContact">Jakarta, Indonesia | +62 812-0000-0000 | email@domain.com</div>
+          <div class="cv-summary" id="prevSummary"></div>
+        </div>
+
+        <!-- EXPERIENCE -->
+        <div class="cv-section" id="prevExpSection">
+          <div class="cv-section-title">Pengalaman Kerja</div>
+          <div id="prevExpList"></div>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="cv-section" id="prevEduSection">
+          <div class="cv-section-title">Pendidikan</div>
+          <div id="prevEduList"></div>
+        </div>
+
+        <!-- PROJECTS / ORGANIZATIONS -->
+        <div class="cv-section" id="prevProjSection">
+          <div class="cv-section-title">Pengalaman Organisasi & Proyek</div>
+          <div id="prevProjList"></div>
+        </div>
+
+        <!-- SKILLS & ADDITIONAL -->
+        <div class="cv-section" id="prevSkillSection">
+          <div class="cv-section-title">Keahlian & Informasi Tambahan</div>
+          <div class="cv-skills-list" id="prevSkillList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "ats_cv_builder_data_v1";
+
+    // DEFAULT STATE
+    let cvData = {
+      font: "serif",
+      fullName: "",
+      phone: "",
+      email: "",
+      linkedin: "",
+      location: "",
+      summary: "",
+      experiences: [],
+      educations: [],
+      projects: [],
+      hardSkills: "",
+      softSkills: "",
+      languages: "",
+      certifications: ""
+    };
+
+    // SAMPLE DATA (KINOBI STYLE)
+    const sampleData = {
+      font: "serif",
+      fullName: "Muhammad Maulana",
+      phone: "+62 812-3456-7890",
+      email: "muhammad.maulana@email.com",
+      linkedin: "linkedin.com/in/muhammadmaulana",
+      location: "Jakarta Selatan, DKI Jakarta",
+      summary: "Mahasiswa Sistem Informasi dan praktisi administrasi proyek dengan pengalaman mengelola validasi data KYC, dokumentasi operasional klien perbankan, serta analisis sistem informasi. Terbiasa bekerja dengan tenggat waktu ketat dan memiliki ketelitian tinggi dalam pelaporan data.",
+      experiences: [
+        {
+          role: "KYC Analyst",
+          company: "PT Visionet Internasional (OVO)",
+          location: "Jakarta, Indonesia",
+          period: "Jan 2024 – Des 2024",
+          bullets: "Melakukan verifikasi dan validasi dokumen legalitas merchant sesuai standar kepatuhan regulasi Bank Indonesia.\nMengelola audit data ribuan akun merchant dengan tingkat akurasi di atas 98%.\nMenyusun laporan harian dan mingguan terkait status verifikasi serta eskalasi kendala operasional."
+        },
+        {
+          role: "Senior Project Administrator",
+          company: "PT Usaha Garda Arta",
+          location: "Jakarta, Indonesia",
+          period: "Mar 2022 – Des 2023",
+          bullets: "Memimpin alur pengelolaan dokumen proyek managed service untuk klien sektor perbankan nasional.\nMengkoordinasikan jadwal pengiriman laporan dan berita acara serah terima pekerjaan antar tim lapangan.\nMembuat template pelaporan berbasis Excel untuk mempercepat rekapitulasi administrasi proyek hingga 30%."
+        }
+      ],
+      educations: [
+        {
+          school: "Universitas Terbuka (UPBJJ Jakarta)",
+          degree: "S1 Sistem Informasi",
+          location: "Jakarta, Indonesia",
+          period: "2025 – Sekarang",
+          details: "Fokus mata kuliah: Manajemen Proyek Sistem Informasi, Keamanan Sistem Informasi, Analisis & Perancangan Sistem."
+        }
+      ],
+      projects: [
+        {
+          title: "Pengembangan Aplikasi Web Kuis Interaktif Kurikulum Merdeka",
+          role: "Independent Developer",
+          period: "2026",
+          bullets: "Membangun aplikasi web kuis mandiri berbasis HTML/JavaScript dengan bank 100 soal acak, validasi jawaban otomatis, dan fitur laporan skor untuk persiapan ujian siswa."
+        }
+      ],
+      hardSkills: "Microsoft Excel (VLOOKUP, Pivot Table), Dokumentasi Proyek, KYC & Compliance Audit, HTML/CSS/JavaScript Dasar, Analisis Sistem",
+      softSkills: "Ketelitian Tinggi, Manajemen Waktu, Koordinasi Lintas Tim, Pemecahan Masalah",
+      languages: "Bahasa Indonesia (Fasih), Bahasa Inggris (Menengah)",
+      certifications: "Sertifikasi Dasar Manajemen Proyek TI (2025)\nPelatihan Kepatuhan & Anti Pencucian Uang / KYC (2024)"
+    };
+
+    // INITIALIZATION
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          cvData = JSON.parse(saved);
+        } catch (e) {
+          console.error("Gagal memuat data dari localStorage:", e);
+        }
+      } else {
+        cvData = JSON.parse(JSON.stringify(sampleData));
+      }
+      populateForm();
+      renderPreview();
+    });
+
+    // POPULATE FORM INPUTS FROM STATE
+    function populateForm() {
+      document.getElementById("fontSelector").value = cvData.font || "serif";
+      changeFont(cvData.font || "serif", false);
+
+      document.getElementById("fullName").value = cvData.fullName || "";
+      document.getElementById("phone").value = cvData.phone || "";
+      document.getElementById("email").value = cvData.email || "";
+      document.getElementById("linkedin").value = cvData.linkedin || "";
+      document.getElementById("location").value = cvData.location || "";
+      document.getElementById("summary").value = cvData.summary || "";
+      document.getElementById("hardSkills").value = cvData.hardSkills || "";
+      document.getElementById("softSkills").value = cvData.softSkills || "";
+      document.getElementById("languages").value = cvData.languages || "";
+      document.getElementById("certifications").value = cvData.certifications || "";
+
+      renderExperienceForms();
+      renderEducationForms();
+      renderProjectForms();
+    }
+
+    // RENDER DYNAMIC FORM LISTS
+    function renderExperienceForms() {
+      const container = document.getElementById("experienceList");
+      container.innerHTML = "";
+      cvData.experiences.forEach((exp, idx) => {
+        const div = document.createElement("div");
+        div.className = "dynamic-item";
+        div.innerHTML = `
+          <div class="dynamic-item-header">
+            <span>Pengalaman #${idx + 1}</span>
+            <button class="btn-danger btn-sm" onclick="removeExperience(${idx})">Hapus</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Posisi / Jabatan</label>
+              <input type="text" value="${escapeHtml(exp.role)}" oninput="updateArrayItem('experiences', ${idx}, 'role', this.value)" placeholder="Contoh: Staff Administrasi" />
+            </div>
+            <div class="form-group">
+              <label>Nama Perusahaan</label>
+              <input type="text" value="${escapeHtml(exp.company)}" oninput="updateArrayItem('experiences', ${idx}, 'company', this.value)" placeholder="Contoh: PT Maju Jaya" />
+            </div>
+            <div class="form-group">
+              <label>Lokasi</label>
+              <input type="text" value="${escapeHtml(exp.location)}" oninput="updateArrayItem('experiences', ${idx}, 'location', this.value)" placeholder="Jakarta, Indonesia" />
+            </div>
+            <div class="form-group">
+              <label>Periode Kerja</label>
+              <input type="text" value="${escapeHtml(exp.period)}" oninput="updateArrayItem('experiences', ${idx}, 'period', this.value)" placeholder="Jan 2023 – Des 2024" />
+            </div>
+            <div class="form-group full">
+              <label>Deskripsi Pekerjaan & Pencapaian (1 baris = 1 bullet point)</label>
+              <textarea oninput="updateArrayItem('experiences', ${idx}, 'bullets', this.value)" placeholder="Gunakan kata kerja aktif (Mengelola, Meningkatkan, Menyusun...)">${escapeHtml(exp.bullets)}</textarea>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderEducationForms() {
+      const container = document.getElementById("educationList");
+      container.innerHTML = "";
+      cvData.educations.forEach((edu, idx) => {
+        const div = document.createElement("div");
+        div.className = "dynamic-item";
+        div.innerHTML = `
+          <div class="dynamic-item-header">
+            <span>Pendidikan #${idx + 1}</span>
+            <button class="btn-danger btn-sm" onclick="removeEducation(${idx})">Hapus</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nama Institusi / Universitas</label>
+              <input type="text" value="${escapeHtml(edu.school)}" oninput="updateArrayItem('educations', ${idx}, 'school', this.value)" placeholder="Universitas Indonesia" />
+            </div>
+            <div class="form-group">
+              <label>Gelar & Jurusan</label>
+              <input type="text" value="${escapeHtml(edu.degree)}" oninput="updateArrayItem('educations', ${idx}, 'degree', this.value)" placeholder="S1 Sistem Informasi (IPK 3.75/4.00)" />
+            </div>
+            <div class="form-group">
+              <label>Lokasi</label>
+              <input type="text" value="${escapeHtml(edu.location)}" oninput="updateArrayItem('educations', ${idx}, 'location', this.value)" placeholder="Jakarta, Indonesia" />
+            </div>
+            <div class="form-group">
+              <label>Periode</label>
+              <input type="text" value="${escapeHtml(edu.period)}" oninput="updateArrayItem('educations', ${idx}, 'period', this.value)" placeholder="2021 – 2025" />
+            </div>
+            <div class="form-group full">
+              <label>Keterangan Tambahan (Opsional)</label>
+              <input type="text" value="${escapeHtml(edu.details)}" oninput="updateArrayItem('educations', ${idx}, 'details', this.value)" placeholder="Contoh: Mata kuliah relevan, predikat kelulusan..." />
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderProjectForms() {
+      const container = document.getElementById("projectList");
+      container.innerHTML = "";
+      cvData.projects.forEach((proj, idx) => {
+        const div = document.createElement("div");
+        div.className = "dynamic-item";
+        div.innerHTML = `
+          <div class="dynamic-item-header">
+            <span>Organisasi / Proyek #${idx + 1}</span>
+            <button class="btn-danger btn-sm" onclick="removeProject(${idx})">Hapus</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Nama Organisasi / Judul Proyek</label>
+              <input type="text" value="${escapeHtml(proj.title)}" oninput="updateArrayItem('projects', ${idx}, 'title', this.value)" placeholder="Himpunan Mahasiswa / Proyek Aplikasi Web" />
+            </div>
+            <div class="form-group">
+              <label>Peran / Jabatan</label>
+              <input type="text" value="${escapeHtml(proj.role)}" oninput="updateArrayItem('projects', ${idx}, 'role', this.value)" placeholder="Ketua Divisi / Developer" />
+            </div>
+            <div class="form-group">
+              <label>Periode</label>
+              <input type="text" value="${escapeHtml(proj.period)}" oninput="updateArrayItem('projects', ${idx}, 'period', this.value)" placeholder="2024" />
+            </div>
+            <div class="form-group full">
+              <label>Deskripsi Kontribusi (1 baris = 1 bullet point)</label>
+              <textarea oninput="updateArrayItem('projects', ${idx}, 'bullets', this.value)">${escapeHtml(proj.bullets)}</textarea>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // ADD & REMOVE HANDLERS
+    function addExperience() {
+      cvData.experiences.push({ role: "", company: "", location: "", period: "", bullets: "" });
+      renderExperienceForms();
+      saveAndRender();
+    }
+    function removeExperience(idx) {
+      cvData.experiences.splice(idx, 1);
+      renderExperienceForms();
+      saveAndRender();
+    }
+
+    function addEducation() {
+      cvData.educations.push({ school: "", degree: "", location: "", period: "", details: "" });
+      renderEducationForms();
+      saveAndRender();
+    }
+    function removeEducation(idx) {
+      cvData.educations.splice(idx, 1);
+      renderEducationForms();
+      saveAndRender();
+    }
+
+    function addProject() {
+      cvData.projects.push({ title: "", role: "", period: "", bullets: "" });
+      renderProjectForms();
+      saveAndRender();
+    }
+    function removeProject(idx) {
+      cvData.projects.splice(idx, 1);
+      renderProjectForms();
+      saveAndRender();
+    }
+
+    // UPDATE STATE
+    function updateState() {
+      cvData.fullName = document.getElementById("fullName").value;
+      cvData.phone = document.getElementById("phone").value;
+      cvData.email = document.getElementById("email").value;
+      cvData.linkedin = document.getElementById("linkedin").value;
+      cvData.location = document.getElementById("location").value;
+      cvData.summary = document.getElementById("summary").value;
+      cvData.hardSkills = document.getElementById("hardSkills").value;
+      cvData.softSkills = document.getElementById("softSkills").value;
+      cvData.languages = document.getElementById("languages").value;
+      cvData.certifications = document.getElementById("certifications").value;
+      saveAndRender();
+    }
+
+    function updateArrayItem(arrayName, index, field, value) {
+      cvData[arrayName][index][field] = value;
+      saveAndRender();
+    }
+
+    function changeFont(fontType, shouldSave = true) {
+      cvData.font = fontType;
+      const paper = document.getElementById("cvPaper");
+      if (fontType === "sans") {
+        paper.classList.add("font-sans");
+      } else {
+        paper.classList.remove("font-sans");
+      }
+      if (shouldSave) saveData();
+    }
+
+    function saveAndRender() {
+      saveData();
+      renderPreview();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cvData));
+      const status = document.getElementById("saveStatus");
+      status.textContent = "Menyimpan...";
+      setTimeout(() => {
+        status.textContent = "Tersimpan otomatis";
+      }, 400);
+    }
+
+    // RENDER A4 PREVIEW
+    function renderPreview() {
+      // Name & Contact
+      document.getElementById("prevName").textContent = cvData.fullName.trim() || "NAMA LENGKAP ANDA";
+
+      const contacts = [cvData.location, cvData.phone, cvData.email, cvData.linkedin]
+        .map(item => item.trim())
+        .filter(Boolean);
+      document.getElementById("prevContact").textContent = contacts.join(" | ") || "Domisili | Nomor HP | Email";
+
+      const prevSummary = document.getElementById("prevSummary");
+      if (cvData.summary.trim()) {
+        prevSummary.style.display = "block";
+        prevSummary.textContent = cvData.summary.trim();
+      } else {
+        prevSummary.style.display = "none";
+      }
+
+      // Experiences
+      const expSection = document.getElementById("prevExpSection");
+      const expList = document.getElementById("prevExpList");
+      expList.innerHTML = "";
+      if (cvData.experiences.length === 0) {
+        expSection.style.display = "none";
+      } else {
+        expSection.style.display = "block";
+        cvData.experiences.forEach(exp => {
+          const bulletsHtml = formatBullets(exp.bullets);
+          expList.innerHTML += `
+            <div class="cv-entry">
+              <div class="cv-entry-row">
+                <span class="cv-bold">${escapeHtml(exp.company || "Nama Perusahaan")}</span>
+                <span>${escapeHtml(exp.location)}</span>
+              </div>
+              <div class="cv-entry-row">
+                <span class="cv-italic">${escapeHtml(exp.role || "Posisi / Jabatan")}</span>
+                <span class="cv-italic">${escapeHtml(exp.period)}</span>
+              </div>
+              ${bulletsHtml}
+            </div>
+          `;
+        });
+      }
+
+      // Educations
+      const eduSection = document.getElementById("prevEduSection");
+      const eduList = document.getElementById("prevEduList");
+      eduList.innerHTML = "";
+      if (cvData.educations.length === 0) {
+        eduSection.style.display = "none";
+      } else {
+        eduSection.style.display = "block";
+        cvData.educations.forEach(edu => {
+          eduList.innerHTML += `
+            <div class="cv-entry">
+              <div class="cv-entry-row">
+                <span class="cv-bold">${escapeHtml(edu.school || "Nama Institusi")}</span>
+                <span>${escapeHtml(edu.location)}</span>
+              </div>
+              <div class="cv-entry-row">
+                <span class="cv-italic">${escapeHtml(edu.degree || "Gelar & Jurusan")}</span>
+                <span class="cv-italic">${escapeHtml(edu.period)}</span>
+              </div>
+              ${edu.details.trim() ? `<div style="margin-top:2px;">${escapeHtml(edu.details)}</div>` : ""}
+            </div>
+          `;
+        });
+      }
+
+      // Projects / Organizations
+      const projSection = document.getElementById("prevProjSection");
+      const projList = document.getElementById("prevProjList");
+      projList.innerHTML = "";
+      if (cvData.projects.length === 0) {
+        projSection.style.display = "none";
+      } else {
+        projSection.style.display = "block";
+        cvData.projects.forEach(proj => {
+          const bulletsHtml = formatBullets(proj.bullets);
+          projList.innerHTML += `
+            <div class="cv-entry">
+              <div class="cv-entry-row">
+                <span class="cv-bold">${escapeHtml(proj.title || "Nama Organisasi / Proyek")}</span>
+                <span class="cv-italic">${escapeHtml(proj.period)}</span>
+              </div>
+              ${proj.role.trim() ? `<div class="cv-italic">${escapeHtml(proj.role)}</div>` : ""}
+              ${bulletsHtml}
+            </div>
+          `;
+        });
+      }
+
+      // Skills & Additional
+      const skillSection = document.getElementById("prevSkillSection");
+      const skillList = document.getElementById("prevSkillList");
+      let skillsHtml = "";
+
+      if (cvData.hardSkills.trim()) {
+        skillsHtml += `<p><span class="cv-bold">Hard Skills:</span> ${escapeHtml(cvData.hardSkills)}</p>`;
+      }
+      if (cvData.softSkills.trim()) {
+        skillsHtml += `<p><span class="cv-bold">Soft Skills:</span> ${escapeHtml(cvData.softSkills)}</p>`;
+      }
+      if (cvData.languages.trim()) {
+        skillsHtml += `<p><span class="cv-bold">Bahasa:</span> ${escapeHtml(cvData.languages)}</p>`;
+      }
+      if (cvData.certifications.trim()) {
+        const certs = cvData.certifications
+          .split("\n")
+          .map(line => line.trim())
+          .filter(Boolean)
+          .join("; ");
+        skillsHtml += `<p><span class="cv-bold">Sertifikasi & Penghargaan:</span> ${escapeHtml(certs)}</p>`;
+      }
+
+      if (skillsHtml === "") {
+        skillSection.style.display = "none";
+      } else {
+        skillSection.style.display = "block";
+        skillList.innerHTML = skillsHtml;
+      }
+    }
+
+    // HELPER FUNCTIONS
+    function formatBullets(text) {
+      if (!text || !text.trim()) return "";
+      const lines = text
+        .split("\n")
+        .map(line => line.replace(/^[•\-\*]\s*/, "").trim())
+        .filter(Boolean);
+      if (lines.length === 0) return "";
+      const items = lines.map(line => `<li>${escapeHtml(line)}</li>`).join("");
+      return `<ul class="cv-bullets">${items}</ul>`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function loadSampleData() {
+      if (confirm("Timpa data saat ini dengan contoh CV?")) {
+        cvData = JSON.parse(JSON.stringify(sampleData));
+        populateForm();
+        saveAndRender();
+      }
+    }
+
+    function resetData() {
+      if (confirm("Hapus semua isian CV dan mulai dari kosong?")) {
+        cvData = {
+          font: "serif",
+          fullName: "",
+          phone: "",
+          email: "",
+          linkedin: "",
+          location: "",
+          summary: "",
+          experiences: [],
+          educations: [],
+          projects: [],
+          hardSkills: "",
+          softSkills: "",
+          languages: "",
+          certifications: ""
+        };
+        populateForm();
+        saveAndRender();
+      }
+    }
+
+    function exportPDF() {
+      const originalTitle = document.title;
+      const cleanName = (cvData.fullName || "CV_ATS").trim().replace(/\s+/g, "_");
+      document.title = `CV_${cleanName}`;
+      window.print();
+      document.title = originalTitle;
+    }
+  </script>
+</body>
+</html>
